@@ -1,0 +1,132 @@
+# E-Filing Automation System Configuration
+# This file contains all configurable parameters for the automation system
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: e-filing-automation
+  
+  # Logging configuration
+  output:
+    ansi:
+      enabled: always
+  
+  # Task scheduling configuration
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+# E-Filing specific configuration
+efiling:
+  # Authentication credentials - In production, use environment variables or encrypted secrets
+  username: ${EFILING_USERNAME:your_username_here}
+  password: ${EFILING_PASSWORD:your_password_here}
+  
+  # Portal URLs
+  login-url: "https://efiling.tatime.gov.al/cats_public/Account/LogOn"
+  payroll-list-url: "/cats_public/Payrolls/PayrollList/NotSubmitted"
+  
+  # WebDriver configuration
+  webdriver:
+    browser-type: chrome
+    headless: false
+    max-retries: 3
+    page-load-timeout: PT30S
+    element-timeout: PT10S
+    chrome-options:
+      - "--no-sandbox"
+      - "--disable-dev-shm-usage"
+      - "--disable-gpu"
+      - "--window-size=1920,1080"
+      - "--disable-web-security"
+      - "--allow-running-insecure-content"
+  
+  # Timeout and retry settings
+  timeout:
+    login-timeout: PT10S
+    popup-timeout: PT0.75S
+    employee-search-timeout: PT3S
+    month-selection-timeout: PT2S
+    between-operations-delay: PT0.5S
+    max-popup-retries: 3
+    max-popup-closes: 2
+  
+  # File processing configuration
+  file:
+    input-directory: "./input"
+    output-directory: "./output"
+    processed-directory: "./processed"
+    supported-extensions:
+      - ".xlsx"
+      - ".xls"
+    validate-file-structure: true
+  
+  # Scheduling configuration
+  schedule:
+    enabled: false  # Set to true to enable automatic scheduling
+    cron: "0 0 2 * * *"  # Daily at 2 AM
+    auto-retry-failed: true
+    max-retry-attempts: 3
+    retry-delay: PT1H
+
+# Logging configuration
+logging:
+  level:
+    com.efiling: INFO
+    org.springframework.web: INFO
+    org.seleniumhq.selenium: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: "./logs/e-filing-automation.log"
+    max-size: 50MB
+    max-history: 30
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      cors:
+        allowed-origins: "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
+        allowed-methods: "GET,POST,PUT,DELETE,OPTIONS,HEAD,PATCH"
+        allowed-headers: "*"
+        allow-credentials: true
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Profile-specific configurations
+---
+spring:
+  config:
+    activate:
+      on-profile: development
+  
+efiling:
+  webdriver:
+    headless: false
+  
+logging:
+  level:
+    com.efiling: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: production
+  
+efiling:
+  webdriver:
+    headless: true
+  
+logging:
+  level:
+    com.efiling: INFO
+    root: WARN
