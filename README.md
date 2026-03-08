@@ -580,4 +580,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👥 Team
 
 - **Backend Architect**: Drini Telharaj
-- **DevOps Engineer**: Drini Telharak
+- **DevOps Engineer**: Drini Telharaj
